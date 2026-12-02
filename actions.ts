@@ -1,0 +1,489 @@
+import { CompanionActionDefinition, CompanionActionDefinitions } from '@companion-module/base'
+import { MilluminConfig } from './config'
+import { InstanceBaseExt, options, sanitizeName } from './utils'
+
+export enum ActionId {
+	LAUNCH_OR_STOP_COLUMN_BY_INDEX = 'Action_LaunchOrStopColumn_ByIndex',
+	LAUNCH_OR_STOP_COLUMN_BY_NAME = 'Action_LaunchOrStopColumn_ByName',
+	LAUNCH_COLUMN_BY_INDEX = 'Action_LaunchColumn_ByIndex',
+	LAUNCH_COLUMN_BY_NAME = 'Action_LaunchColumn_ByName',
+	STOP_COLUMN = 'Action_StopColumn',
+	LAUNCH_PREVIOUS_COLUMN = 'Action_LaunchPreviousColumn',
+	LAUNCH_NEXT_COLUMN = 'Action_LaunchNextColumn',
+	PAUSE = 'Action_Pause',
+	PLAY = 'Action_Play',
+	PLAY_OR_PAUSE = 'Action_PlayOrPause',
+	GO_TO_TIME = 'Action_GoToTime',
+	JOG_TIME = 'Action_JogTime',
+	GO_TO_TIMELINE_SEGMENT = 'Action_GoToTimelineSegment',
+	SELECT_BOARD_BY_INDEX = 'Action_SelectBoard_ByIndex',
+	SELECT_BOARD_BY_NAME = 'Action_SelectBoard_ByName',
+	SELECT_LAYER_BY_INDEX = 'Action_SelectLayer_ByIndex',
+	SELECT_LAYER_BY_NAME = 'Action_SelectLayer_ByName',
+	SELECT_LIGHT_BY_INDEX = 'Action_SelectLight_ByIndex',
+	SELECT_LIGHT_BY_NAME = 'Action_SelectLight_ByName',
+	SET_MASTER_VIDEO = 'Action_SetMasterVideo',
+	SET_MASTER_AUDIO = 'Action_SetMasterAudio',
+	SET_MASTER_DMX = 'Action_SetMasterDMX',
+	SET_GLOBAL_BPM = 'Action_SetGlobalBPM',
+	TAP_GLOBAL_BPM = 'Action_TapGlobalBPM',
+	ENTER_FULLSCREEN = 'Action_EnterFullscreen',
+	EXIT_FULLSCREEN = 'Action_ExitFullscreen',
+	DISPLAY_TEST_CARD = 'Action_DisplayTestCard',
+	HIDE_TEST_CARD = 'Action_HideTestCard',
+	DISABLE_WORKSPACE = 'Action_DisableWorkspace',
+	ENABLE_WORKSPACE = 'Action_EnableWorkspace',
+	OPEN_PROJECT = 'Action_OpenProject',
+	SAVE_PROJECT = 'Action_SaveProject',
+	SAVE_PROJECT_AS = 'Action_SaveProjectAs',
+	QUIT = 'Action_Quit',
+	SELECTED_LAYER_RESTART_MEDIA = 'Action_SelectedLayer_RestartMedia',
+	SELECTED_LAYER_START_MEDIA_BY_INDEX = 'Action_SelectedLayer_StartMedia_ByIndex',
+	SELECTED_LAYER_START_MEDIA_BY_NAME = 'Action_SelectedLayer_StartMedia_ByName',
+	SELECTED_LAYER_PAUSE_MEDIA = 'Action_SelectedLayer_PauseMedia',
+	SELECTED_LAYER_PLAY_OR_PAUSE_MEDIA = 'Action_SelectedLayer_PlayOrPauseMedia',
+	SELECTED_LAYER_STOP_MEDIA = 'Action_SelectedLayer_StopMedia',
+	SELECTED_LAYER_GO_TO_MEDIA_TIME = 'Action_SelectedLayer_GoToMediaTime',
+	SELECTED_LAYER_GO_TO_NORMALIZED_TIME = 'Action_SelectedLayer_GoToMediaNormalizedTime',
+	SELECTED_LAYER_SET_MEDIA_SPEED = 'Action_SelectedLayer_SetMediaSpeed',
+	LAYER_START_MEDIA_BY_INDEX = 'Action_Layer_StartMedia_ByIndex',
+	LAYER_START_MEDIA_BY_NAME = 'Action_Layer_StartMedia_ByName',
+	LAYER_STOP_MEDIA = 'Action_Layer_StopMedia',
+	LAYER_PAUSE_MEDIA = 'Action_Layer_PauseMedia',
+	LAYER_SET_OPACITY = 'Action_Layer_SetOpacity',
+	CUSTOM_OSC = 'Action_CustomOSC',
+}
+
+export function getActions(instance: InstanceBaseExt<MilluminConfig>): CompanionActionDefinitions {
+	const actions: { [id in ActionId]: CompanionActionDefinition | undefined } = {
+		[ActionId.LAUNCH_OR_STOP_COLUMN_BY_INDEX]: {
+			name: 'Launch or Stop Column by Index',
+			options: [options.index],
+			callback: (action): void => {
+				if (instance.OSC)
+					instance.OSC.sendCommand('/action/launchOrStopColumn', [{ type: 'i', value: action.options.index }])
+			},
+		},
+		[ActionId.LAUNCH_OR_STOP_COLUMN_BY_NAME]: {
+			name: 'Launch or Stop Column by Name',
+			options: [options.name],
+			callback: (action): void => {
+				if (instance.OSC)
+					instance.OSC.sendCommand('/action/launchOrStopColumn', [{ type: 's', value: action.options.name }])
+			},
+		},
+		[ActionId.LAUNCH_COLUMN_BY_INDEX]: {
+			name: 'Launch Column by Index',
+			options: [options.index],
+			callback: (action): void => {
+				if (instance.OSC) instance.OSC.sendCommand('/action/launchColumn', [{ type: 'i', value: action.options.index }])
+			},
+		},
+		[ActionId.LAUNCH_COLUMN_BY_NAME]: {
+			name: 'Launch Column by Name',
+			options: [options.name],
+			callback: (action): void => {
+				if (instance.OSC) instance.OSC.sendCommand('/action/launchColumn', [{ type: 's', value: action.options.name }])
+			},
+		},
+		[ActionId.STOP_COLUMN]: {
+			name: 'Stop Column',
+			options: [],
+			callback: (): void => {
+				if (instance.OSC) instance.OSC.sendCommand('/action/stopColumn', [])
+			},
+		},
+		[ActionId.LAUNCH_PREVIOUS_COLUMN]: {
+			name: 'Launch Previous Column',
+			options: [],
+			callback: (): void => {
+				if (instance.OSC) instance.OSC.sendCommand('/action/launchPreviousColumn', [])
+			},
+		},
+		[ActionId.LAUNCH_NEXT_COLUMN]: {
+			name: 'Launch Next Column',
+			options: [],
+			callback: (): void => {
+				if (instance.OSC) instance.OSC.sendCommand('/action/launchNextColumn', [])
+			},
+		},
+		[ActionId.PAUSE]: {
+			name: 'Pause',
+			options: [],
+			callback: (): void => {
+				if (instance.OSC) instance.OSC.sendCommand('/action/pause', [])
+			},
+		},
+		[ActionId.PLAY]: {
+			name: 'Play',
+			options: [],
+			callback: (): void => {
+				if (instance.OSC) instance.OSC.sendCommand('/action/play', [])
+			},
+		},
+		[ActionId.PLAY_OR_PAUSE]: {
+			name: 'Play or Pause',
+			options: [],
+			callback: (): void => {
+				if (instance.OSC) instance.OSC.sendCommand('/action/playOrPause', [])
+			},
+		},
+		[ActionId.GO_TO_TIME]: {
+			name: 'Go to Time',
+			options: [options.time],
+			callback: (action): void => {
+				if (instance.OSC) instance.OSC.sendCommand('/action/goToTime', [{ type: 'f', value: action.options.time }])
+			},
+		},
+		[ActionId.JOG_TIME]: {
+			name: 'Jog Time',
+			description: 'This action uses media index:1 elapsed time to calculate an absolute value',
+			options: [options.time],
+			callback: (action): void => {
+				const mediaLayer = instance.mediaLayers['firstByIndex']
+				if (!mediaLayer || mediaLayer.duration === 0) return
+				const newTime = Math.max(0, mediaLayer.elapsedTime + Number(action.options.time))
+
+				if (instance.OSC) instance.OSC.sendCommand('/action/goToTime', [{ type: 'f', value: newTime }])
+			},
+		},
+		[ActionId.GO_TO_TIMELINE_SEGMENT]: {
+			name: 'Go to Timeline Segment',
+			options: [options.name],
+			callback: (action): void => {
+				if (instance.OSC)
+					instance.OSC.sendCommand('/action/goToTimelineSegment', [{ type: 's', value: action.options.name }])
+			},
+		},
+		[ActionId.SELECT_BOARD_BY_INDEX]: {
+			name: 'Select Board By Index',
+			options: [options.index],
+			callback: (action): void => {
+				if (instance.OSC) instance.OSC.sendCommand('/action/selectBoard', [{ type: 'i', value: action.options.index }])
+			},
+		},
+		[ActionId.SELECT_BOARD_BY_NAME]: {
+			name: 'Select Board By Name',
+			options: [options.name],
+			callback: (action): void => {
+				if (instance.OSC) instance.OSC.sendCommand('/action/selectBoard', [{ type: 's', value: action.options.name }])
+			},
+		},
+		[ActionId.SELECT_LAYER_BY_INDEX]: {
+			name: 'Select Layer By Index',
+			options: [options.index],
+			callback: (action): void => {
+				if (instance.OSC) instance.OSC.sendCommand('/action/selectLayer', [{ type: 'i', value: action.options.index }])
+			},
+		},
+		[ActionId.SELECT_LAYER_BY_NAME]: {
+			name: 'Select Layer By Name',
+			options: [options.name],
+			callback: (action): void => {
+				if (instance.OSC) instance.OSC.sendCommand('/action/selectLayer', [{ type: 's', value: action.options.name }])
+			},
+		},
+		[ActionId.SELECT_LIGHT_BY_INDEX]: {
+			name: 'Select Light By Index',
+			options: [options.index],
+			callback: (action): void => {
+				if (instance.OSC) instance.OSC.sendCommand('/action/selectLight', [{ type: 'i', value: action.options.index }])
+			},
+		},
+		[ActionId.SELECT_LIGHT_BY_NAME]: {
+			name: 'Select Light By Name',
+			options: [options.name],
+			callback: (action): void => {
+				if (instance.OSC) instance.OSC.sendCommand('/action/selectLight', [{ type: 's', value: action.options.name }])
+			},
+		},
+		[ActionId.SET_MASTER_VIDEO]: {
+			name: 'Set Master Video',
+			options: [options.normalizedValue],
+			callback: (action): void => {
+				if (instance.OSC)
+					instance.OSC.sendCommand('/masterVideo', [{ type: 'f', value: action.options.normalizedValue }])
+			},
+		},
+		[ActionId.SET_MASTER_AUDIO]: {
+			name: 'Set Master Audio',
+			options: [options.normalizedValue],
+			callback: (action): void => {
+				if (instance.OSC)
+					instance.OSC.sendCommand('/masterAudio', [{ type: 'f', value: action.options.normalizedValue }])
+			},
+		},
+		[ActionId.SET_MASTER_DMX]: {
+			name: 'Set Master DMX',
+			options: [options.normalizedValue],
+			callback: (action): void => {
+				if (instance.OSC) instance.OSC.sendCommand('/masterDMX', [{ type: 'f', value: action.options.normalizedValue }])
+			},
+		},
+		[ActionId.SET_GLOBAL_BPM]: {
+			name: 'Set Global BPM',
+			options: [
+				{
+					type: 'number',
+					label: 'BPM',
+					id: 'bpm',
+					default: 120,
+					min: 20,
+					max: 999,
+				},
+			],
+			callback: (action): void => {
+				if (instance.OSC) instance.OSC.sendCommand('/master/Global BPM', [{ type: 'f', value: action.options.bpm }])
+			},
+		},
+		[ActionId.TAP_GLOBAL_BPM]: {
+			name: 'Tap Global BPM',
+			options: [],
+			callback: (): void => {
+				if (instance.OSC) instance.OSC.sendCommand('/master/Global BPM/TAP', [{ type: 'f', value: 1 }])
+			},
+		},
+		[ActionId.ENTER_FULLSCREEN]: {
+			name: 'Enter Fullscreen',
+			options: [],
+			callback: (): void => {
+				if (instance.OSC) instance.OSC.sendCommand('/action/enterFullscreen', [])
+			},
+		},
+		[ActionId.EXIT_FULLSCREEN]: {
+			name: 'Exit Fullscreen',
+			options: [],
+			callback: (): void => {
+				if (instance.OSC) instance.OSC.sendCommand('/action/exitFullscreen', [])
+			},
+		},
+		[ActionId.DISPLAY_TEST_CARD]: {
+			name: 'Display TestCard',
+			options: [],
+			callback: (): void => {
+				if (instance.OSC) instance.OSC.sendCommand('/action/displayTestCard', [])
+			},
+		},
+		[ActionId.HIDE_TEST_CARD]: {
+			name: 'Hide TestCard',
+			options: [],
+			callback: (): void => {
+				if (instance.OSC) instance.OSC.sendCommand('/action/hideTestCard', [])
+			},
+		},
+		[ActionId.DISABLE_WORKSPACE]: {
+			name: 'Disable Workspace',
+			options: [],
+			callback: (): void => {
+				if (instance.OSC) instance.OSC.sendCommand('/action/disableWorkspace', [])
+			},
+		},
+		[ActionId.ENABLE_WORKSPACE]: {
+			name: 'Enable Workspace',
+			options: [],
+			callback: (): void => {
+				if (instance.OSC) instance.OSC.sendCommand('/action/enableWorkspace', [])
+			},
+		},
+		[ActionId.OPEN_PROJECT]: {
+			name: 'Open Project',
+			options: [options.name],
+			callback: (action): void => {
+				if (instance.OSC) instance.OSC.sendCommand('/action/openProject', [{ type: 's', value: action.options.name }])
+			},
+		},
+		[ActionId.SAVE_PROJECT]: {
+			name: 'Save Project',
+			options: [],
+			callback: (): void => {
+				if (instance.OSC) instance.OSC.sendCommand('/action/saveProject', [])
+			},
+		},
+		[ActionId.SAVE_PROJECT_AS]: {
+			name: 'Save Project As',
+			options: [options.name],
+			callback: (action): void => {
+				if (instance.OSC) instance.OSC.sendCommand('/action/saveProject', [{ type: 's', value: action.options.name }])
+			},
+		},
+		[ActionId.QUIT]: {
+			name: 'Quit',
+			options: [],
+			callback: (): void => {
+				if (instance.OSC) instance.OSC.sendCommand('/action/quit', [])
+			},
+		},
+		[ActionId.SELECTED_LAYER_RESTART_MEDIA]: {
+			name: 'Selected Layer / Restart Media',
+			options: [],
+			callback: (): void => {
+				if (instance.OSC) instance.OSC.sendCommand('/selectedLayer/startMedia', [])
+			},
+		},
+		[ActionId.SELECTED_LAYER_START_MEDIA_BY_INDEX]: {
+			name: 'Selected Layer / Start Media by Index',
+			options: [options.index],
+			callback: (action): void => {
+				if (instance.OSC)
+					instance.OSC.sendCommand('/selectedLayer/startMedia', [{ type: 'i', value: action.options.index }])
+			},
+		},
+		[ActionId.SELECTED_LAYER_START_MEDIA_BY_NAME]: {
+			name: 'Selected Layer / Start Media by Name',
+			options: [options.name],
+			callback: (action): void => {
+				if (instance.OSC)
+					instance.OSC.sendCommand('/selectedLayer/startMedia', [{ type: 's', value: action.options.name }])
+			},
+		},
+		[ActionId.SELECTED_LAYER_PAUSE_MEDIA]: {
+			name: 'Selected Layer / Pause Media',
+			options: [],
+			callback: (): void => {
+				if (instance.OSC) instance.OSC.sendCommand('/selectedLayer/pauseMedia', [])
+			},
+		},
+		[ActionId.SELECTED_LAYER_PLAY_OR_PAUSE_MEDIA]: {
+			name: 'Selected Layer / Start or Pause Media',
+			options: [],
+			callback: (): void => {
+				if (instance.OSC) instance.OSC.sendCommand('/selectedLayer/startOrPauseMedia', [])
+			},
+		},
+		[ActionId.SELECTED_LAYER_STOP_MEDIA]: {
+			name: 'Selected Layer / Stop Media',
+			options: [],
+			callback: (): void => {
+				if (instance.OSC) instance.OSC.sendCommand('/selectedLayer/stopMedia', [])
+			},
+		},
+		[ActionId.SELECTED_LAYER_GO_TO_MEDIA_TIME]: {
+			name: 'Selected Layer / Go to Media Time',
+			options: [options.time],
+			callback: (action): void => {
+				if (instance.OSC)
+					instance.OSC.sendCommand('/selectedLayer/media/time', [{ type: 'f', value: action.options.time }])
+			},
+		},
+		[ActionId.SELECTED_LAYER_GO_TO_NORMALIZED_TIME]: {
+			name: 'Selected Layer / Go to Media Normalized Time',
+			options: [options.normalizedValue],
+			callback: (action): void => {
+				if (instance.OSC)
+					instance.OSC.sendCommand('/selectedLayer/media/normalizedTime', [
+						{ type: 'f', value: action.options.normalizedValue },
+					])
+			},
+		},
+		[ActionId.SELECTED_LAYER_SET_MEDIA_SPEED]: {
+			name: 'Selected Layer / Set Media Speed',
+			options: [options.value],
+			callback: (action): void => {
+				if (instance.OSC)
+					instance.OSC.sendCommand('/selectedLayer/media/speed', [{ type: 'f', value: action.options.value }])
+			},
+		},
+		[ActionId.LAYER_START_MEDIA_BY_INDEX]: {
+			name: 'Specific Layer / Start Media by Index',
+			options: [options.layerName, options.index],
+			callback: (action): void => {
+				if (instance.OSC && action.options.layerName) {
+					const safeLayer = sanitizeName(String(action.options.layerName))
+					instance.OSC.sendCommand(`/layer:${safeLayer}/startMedia`, [{ type: 'i', value: action.options.index }])
+				}
+			},
+		},
+		[ActionId.LAYER_START_MEDIA_BY_NAME]: {
+			name: 'Specific Layer / Start Media by Name',
+			options: [options.layerName, options.name],
+			callback: (action): void => {
+				if (instance.OSC && action.options.layerName) {
+					const safeLayer = sanitizeName(String(action.options.layerName))
+					instance.OSC.sendCommand(`/layer:${safeLayer}/startMedia`, [{ type: 's', value: action.options.name }])
+				}
+			},
+		},
+		[ActionId.LAYER_STOP_MEDIA]: {
+			name: 'Specific Layer / Stop Media',
+			options: [options.layerName],
+			callback: (action): void => {
+				if (instance.OSC && action.options.layerName) {
+					const safeLayer = sanitizeName(String(action.options.layerName))
+					instance.OSC.sendCommand(`/layer:${safeLayer}/stopMedia`, [])
+				}
+			},
+		},
+		[ActionId.LAYER_PAUSE_MEDIA]: {
+			name: 'Specific Layer / Pause Media',
+			options: [options.layerName],
+			callback: (action): void => {
+				if (instance.OSC && action.options.layerName) {
+					const safeLayer = sanitizeName(String(action.options.layerName))
+					instance.OSC.sendCommand(`/layer:${safeLayer}/pauseMedia`, [])
+				}
+			},
+		},
+		[ActionId.LAYER_SET_OPACITY]: {
+			name: 'Specific Layer / Set Opacity',
+			options: [options.layerName, options.normalizedValue],
+			callback: (action): void => {
+				if (instance.OSC && action.options.layerName) {
+					const safeLayer = sanitizeName(String(action.options.layerName))
+					instance.OSC.sendCommand(`/layer:${safeLayer}/opacity`, [
+						{ type: 'f', value: action.options.normalizedValue },
+					])
+				}
+			},
+		},
+		[ActionId.CUSTOM_OSC]: {
+			name: 'Send Custom OSC Command',
+			description: 'Send a custom OSC command to Millumin for use with the Interactions panel',
+			options: [options.oscPath, options.oscArgs],
+			callback: (action): void => {
+				if (!instance.OSC) return
+
+				const path = action.options.oscPath as string
+				const argsString = action.options.oscArgs as string
+
+				const args = []
+				if (argsString && argsString.trim() !== '') {
+					const argParts = argsString.split(',')
+					for (const part of argParts) {
+						const trimmed = part.trim()
+						if (trimmed === '') continue
+
+						const colonIndex = trimmed.indexOf(':')
+						if (colonIndex > 0) {
+							const type = trimmed.substring(0, colonIndex).toLowerCase()
+							const valueStr = trimmed.substring(colonIndex + 1)
+
+							if (type === 'i') {
+								args.push({ type: 'i', value: parseInt(valueStr, 10) })
+							} else if (type === 's') {
+								args.push({ type: 's', value: valueStr })
+							} else if (type === 'f') {
+								args.push({ type: 'f', value: parseFloat(valueStr) })
+							} else {
+								instance.log('warn', `Unknown OSC argument type: ${type}`)
+							}
+						} else {
+							if (!isNaN(Number(trimmed))) {
+								if (trimmed.includes('.')) {
+									args.push({ type: 'f', value: parseFloat(trimmed) })
+								} else {
+									args.push({ type: 'i', value: parseInt(trimmed, 10) })
+								}
+							} else {
+								args.push({ type: 's', value: trimmed })
+							}
+						}
+					}
+				}
+
+				instance.OSC.sendCommand(path, args)
+			},
+		},
+	}
+
+	return actions
+}
